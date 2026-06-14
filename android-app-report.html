@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 인기 안드로이드 앱 리뷰 & 추천 리포트</title>
+  <style>
+    :root {
+      --primary: #3DDC84;
+      --dark: #1a1a2e;
+      --card-bg: #16213e;
+      --accent: #0f3460;
+      --text: #e0e0e0;
+      --muted: #9e9e9e;
+      --star: #FFD700;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+      line-height: 1.7;
+    }
+
+    header {
+      background: linear-gradient(135deg, #3DDC84 0%, #0f3460 100%);
+      padding: 60px 40px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      margin-top: 10px;
+      color: #fff;
+    }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+    .section-title {
+      font-size: 1.5rem;
+      color: var(--primary);
+      border-left: 4px solid var(--primary);
+      padding-left: 14px;
+      margin: 50px 0 24px;
+    }
+
+    /* Category tabs */
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
+    .tab {
+      background: var(--accent);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      border-radius: 20px;
+      padding: 6px 18px;
+      font-size: 0.85rem;
+      cursor: default;
+    }
+
+    /* App cards grid */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid #2a2a4a;
+      border-radius: 16px;
+      padding: 24px;
+      transition: transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--primary); }
+
+    .card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+
+    .app-icon {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .card-header-info h3 { font-size: 1.1rem; color: #fff; }
+    .card-header-info .category {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stars { color: var(--star); font-size: 0.9rem; letter-spacing: 2px; }
+    .rating-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .rating-num { font-size: 0.85rem; color: var(--muted); }
+
+    .desc { font-size: 0.9rem; color: #bbb; margin-bottom: 16px; }
+
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pros h4 { color: #3DDC84; font-size: 0.8rem; margin-bottom: 6px; }
+    .cons h4 { color: #FF6B6B; font-size: 0.8rem; margin-bottom: 6px; }
+    .pros ul, .cons ul { list-style: none; padding: 0; }
+    .pros li::before { content: '✓ '; color: #3DDC84; }
+    .cons li::before { content: '✗ '; color: #FF6B6B; }
+    .pros li, .cons li { font-size: 0.8rem; color: #bbb; margin-bottom: 3px; }
+
+    .recommend-badge {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: var(--primary);
+      color: #000;
+      font-size: 0.7rem;
+      font-weight: bold;
+      border-radius: 10px;
+      padding: 3px 10px;
+    }
+
+    /* Comparison table */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    thead th {
+      background: var(--accent);
+      color: var(--primary);
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+    }
+    tbody tr { border-bottom: 1px solid #2a2a4a; }
+    tbody tr:hover { background: rgba(61, 220, 132, 0.05); }
+    tbody td { padding: 12px 16px; color: #ccc; }
+    .tag {
+      display: inline-block;
+      border-radius: 8px;
+      padding: 2px 10px;
+      font-size: 0.75rem;
+    }
+    .tag-free { background: #1b4332; color: #3DDC84; }
+    .tag-freemium { background: #7c3f00; color: #FFB347; }
+    .tag-paid { background: #3a1c1c; color: #FF6B6B; }
+
+    /* Recommendation summary */
+    .recommend-box {
+      background: linear-gradient(135deg, #0f3460, #1a1a2e);
+      border: 1px solid var(--primary);
+      border-radius: 16px;
+      padding: 30px;
+      margin-top: 10px;
+    }
+    .recommend-box h3 { color: var(--primary); margin-bottom: 16px; font-size: 1.1rem; }
+    .recommend-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .recommend-item {
+      background: rgba(61, 220, 132, 0.07);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .recommend-item .who { font-size: 0.75rem; color: var(--primary); margin-bottom: 4px; }
+    .recommend-item .app-name { font-size: 1rem; color: #fff; font-weight: bold; }
+    .recommend-item .reason { font-size: 0.8rem; color: #aaa; margin-top: 4px; }
+
+    footer {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid #2a2a4a;
+      margin-top: 60px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📱 2026 인기 안드로이드 앱<br>리뷰 & 추천 리포트</h1>
+  <p>카테고리별 인기 앱 비교 분석 및 상황별 추천</p>
+  <span class="badge">작성일: 2026년 6월 · 안드로이드 기준</span>
+</header>
+
+<main>
+
+  <!-- ===== SNS / 소셜 ===== -->
+  <h2 class="section-title">📣 SNS / 소셜</h2>
+  <div class="tabs">
+    <span class="tab">사진/영상 공유</span>
+    <span class="tab">숏폼</span>
+    <span class="tab">실시간 소통</span>
+  </div>
+  <div class="cards">
+
+    <div class="card">
+      <span class="recommend-badge">에디터 픽</span>
+      <div class="card-header">
+        <div class="app-icon" style="background:#f09433;">📸</div>
+        <div class="card-header-info">
+          <h3>Instagram</h3>
+          <div class="category">Meta · SNS / 사진 · 동영상</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">4.2 / 5</span>
+      </div>
+      <p class="desc">사진·릴스·스토리 중심의 글로벌 1위 SNS. 광고 및 인플루언서 마케팅의 핵심 플랫폼.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>방대한 사용자층</li>
+            <li>릴스 알고리즘 강력</li>
+            <li>쇼핑 기능 통합</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>광고 노출 과다</li>
+            <li>개인정보 우려</li>
+            <li>UI 복잡도 증가</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="app-icon" style="background:#010101;">🎵</div>
+        <div class="card-header-info">
+          <h3>TikTok</h3>
+          <div class="category">ByteDance · 숏폼 동영상</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">4.3 / 5</span>
+      </div>
+      <p class="desc">AI 기반 추천 알고리즘으로 개인화된 숏폼 영상을 제공. 전 세계 Z세대를 중심으로 폭발적 성장.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>강력한 콘텐츠 발견</li>
+            <li>편리한 영상 편집</li>
+            <li>크리에이터 수익화</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>중독성 우려</li>
+            <li>데이터 보안 이슈</li>
+            <li>일부 국가 규제</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="app-icon" style="background:#1DA1F2;">🐦</div>
+        <div class="card-header-info">
+          <h3>X (트위터)</h3>
+          <div class="category">X Corp · 마이크로블로그</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★☆☆</span>
+        <span class="rating-num">3.5 / 5</span>
+      </div>
+      <p class="desc">실시간 뉴스·이슈 토론의 중심. 일론 머스크 인수 후 유료화 정책이 강화되어 사용자 이탈도 발생.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>실시간 정보 빠름</li>
+            <li>글로벌 여론 파악</li>
+            <li>텍스트 중심 소통</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>유료 기능 확대</li>
+            <li>허위정보 증가</li>
+            <li>UX 개편 혼란</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== 메신저 ===== -->
+  <h2 class="section-title">💬 메신저</h2>
+  <div class="cards">
+
+    <div class="card">
+      <span class="recommend-badge">에디터 픽</span>
+      <div class="card-header">
+        <div class="app-icon" style="background:#FEE500;">💛</div>
+        <div class="card-header-info">
+          <h3>카카오톡</h3>
+          <div class="category">Kakao · 국내 1위 메신저</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★★</span>
+        <span class="rating-num">4.6 / 5</span>
+      </div>
+      <p class="desc">국내 스마트폰 사용자 95% 이상이 사용하는 필수 메신저. 결제·쇼핑·뱅킹까지 슈퍼앱으로 확장.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>국내 생태계 최강</li>
+            <li>다양한 부가 서비스</li>
+            <li>무료 통화/영상</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>앱 무거움 (용량)</li>
+            <li>광고 채널 많음</li>
+            <li>해외 사용 불편</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="app-icon" style="background:#25D366;">💬</div>
+        <div class="card-header-info">
+          <h3>WhatsApp</h3>
+          <div class="category">Meta · 글로벌 메신저</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">4.4 / 5</span>
+      </div>
+      <p class="desc">전화번호 기반의 글로벌 1위 메신저. E2E 암호화 보안이 강력하며 국제 소통에 필수적.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>강력한 보안 암호화</li>
+            <li>글로벌 사용 편리</li>
+            <li>그룹 통화 지원</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>국내 사용자 적음</li>
+            <li>Meta 개인정보 공유</li>
+            <li>인터넷 필수 필요</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="app-icon" style="background:#7289DA;">🎮</div>
+        <div class="card-header-info">
+          <h3>Discord</h3>
+          <div class="category">Discord Inc. · 커뮤니티 메신저</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">4.3 / 5</span>
+      </div>
+      <p class="desc">게임·IT·크리에이터 커뮤니티 중심의 서버형 메신저. 음성 채널과 봇 기능이 특화되어 있음.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>서버/채널 구조 편리</li>
+            <li>음성/화면 공유</li>
+            <li>봇 자동화 지원</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>초보자 진입장벽</li>
+            <li>모바일 UI 다소 복잡</li>
+            <li>파일 8MB 제한(무료)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== 생산성 ===== -->
+  <h2 class="section-title">⚡ 생산성 / 업무</h2>
+  <div class="cards">
+
+    <div class="card">
+      <span class="recommend-badge">에디터 픽</span>
+      <div class="card-header">
+        <div class="app-icon" style="background:#000;">📝</div>
+        <div class="card-header-info">
+          <h3>Notion</h3>
+          <div class="category">Notion Labs · 노트 / 프로젝트 관리</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">4.4 / 5</span>
+      </div>
+      <p class="desc">올인원 워크스페이스. 노트·데이터베이스·칸반·위키를 하나로 통합. AI 기능이 탑재되어 더욱 강력해짐.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>유연한 데이터 구조</li>
+            <li>팀 협업 최적화</li>
+            <li>AI 글쓰기 보조</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>오프라인 제한적</li>
+            <li>모바일 앱 느림</li>
+            <li>학습 곡선 있음</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="app-icon" style="background:#FBBC04;">📌</div>
+        <div class="card-header-info">
+          <h3>Google Keep</h3>
+          <div class="category">Google · 메모 / 할 일 관리</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">4.5 / 5</span>
+      </div>
+      <p class="desc">심플하고 빠른 메모 앱. 구글 생태계와 완벽 연동. 색상 태그·알림·공유 기능이 직관적.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>빠르고 가벼움</li>
+            <li>구글 연동 완벽</li>
+            <li>무료 무제한 사용</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>복잡한 구조 불가</li>
+            <li>마크다운 미지원</li>
+            <li>폴더 기능 없음</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="app-icon" style="background:#0078D4;">✅</div>
+        <div class="card-header-info">
+          <h3>Microsoft To-Do</h3>
+          <div class="category">Microsoft · 할 일 / 태스크 관리</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">4.3 / 5</span>
+      </div>
+      <p class="desc">깔끔한 UI의 할 일 관리 앱. Microsoft 365 및 Outlook과 완벽 연동. 일일 플래너 기능 제공.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>직관적인 UI</li>
+            <li>MS 365 연동</li>
+            <li>공유 목록 편리</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>고급 기능 부족</li>
+            <li>캘린더 통합 약함</li>
+            <li>구글 연동 미흡</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== 엔터테인먼트 ===== -->
+  <h2 class="section-title">🎬 엔터테인먼트</h2>
+  <div class="cards">
+
+    <div class="card">
+      <span class="recommend-badge">에디터 픽</span>
+      <div class="card-header">
+        <div class="app-icon" style="background:#FF0000;">▶️</div>
+        <div class="card-header-info">
+          <h3>YouTube</h3>
+          <div class="category">Google · 동영상 스트리밍</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★★</span>
+        <span class="rating-num">4.7 / 5</span>
+      </div>
+      <p class="desc">전 세계 최대 동영상 플랫폼. 음악·교육·뉴스·엔터테인먼트 모두 아우름. YouTube Premium 구독 시 광고 없음.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>콘텐츠량 압도적</li>
+            <li>오프라인 저장 가능</li>
+            <li>다국어 자막 지원</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>광고 빈도 높음(무료)</li>
+            <li>배경 재생 유료</li>
+            <li>알고리즘 편향 우려</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="app-icon" style="background:#E50914;">🎥</div>
+        <div class="card-header-info">
+          <h3>Netflix</h3>
+          <div class="category">Netflix · OTT 스트리밍</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">4.4 / 5</span>
+      </div>
+      <p class="desc">드라마·영화·다큐를 제공하는 글로벌 OTT 1위. 오리지널 콘텐츠 경쟁력 강력. 오프라인 다운로드 지원.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>오리지널 콘텐츠 풍부</li>
+            <li>화질·음질 최상급</li>
+            <li>오프라인 시청 가능</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>월정액 비용 부담</li>
+            <li>광고형 요금제 도입</li>
+            <li>계정 공유 제한</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="app-icon" style="background:#1DB954;">🎧</div>
+        <div class="card-header-info">
+          <h3>Spotify</h3>
+          <div class="category">Spotify · 음악 스트리밍</div>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="stars">★★★★☆</span>
+        <span class="rating-num">4.5 / 5</span>
+      </div>
+      <p class="desc">1억 곡 이상 보유한 글로벌 음악 스트리밍. AI 기반 개인화 추천 플레이리스트와 팟캐스트도 제공.</p>
+      <div class="pros-cons">
+        <div class="pros">
+          <h4>장점</h4>
+          <ul>
+            <li>추천 알고리즘 탁월</li>
+            <li>팟캐스트 통합</li>
+            <li>협업 플레이리스트</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>단점</h4>
+          <ul>
+            <li>무료 시 광고 많음</li>
+            <li>국내 음원 일부 부재</li>
+            <li>고음질 제한(무료)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== 비교 테이블 ===== -->
+  <h2 class="section-title">📊 전체 앱 비교 테이블</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>앱 이름</th>
+          <th>카테고리</th>
+          <th>평점</th>
+          <th>요금제</th>
+          <th>오프라인</th>
+          <th>국내 인기도</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>📸 Instagram</td>
+          <td>SNS</td>
+          <td>⭐ 4.2</td>
+          <td><span class="tag tag-free">무료</span></td>
+          <td>❌</td>
+          <td>🔥🔥🔥🔥</td>
+        </tr>
+        <tr>
+          <td>🎵 TikTok</td>
+          <td>숏폼</td>
+          <td>⭐ 4.3</td>
+          <td><span class="tag tag-free">무료</span></td>
+          <td>❌</td>
+          <td>🔥🔥🔥🔥</td>
+        </tr>
+        <tr>
+          <td>🐦 X(트위터)</td>
+          <td>SNS</td>
+          <td>⭐ 3.5</td>
+          <td><span class="tag tag-freemium">부분유료</span></td>
+          <td>❌</td>
+          <td>🔥🔥🔥</td>
+        </tr>
+        <tr>
+          <td>💛 카카오톡</td>
+          <td>메신저</td>
+          <td>⭐ 4.6</td>
+          <td><span class="tag tag-free">무료</span></td>
+          <td>✅ 일부</td>
+          <td>🔥🔥🔥🔥🔥</td>
+        </tr>
+        <tr>
+          <td>💬 WhatsApp</td>
+          <td>메신저</td>
+          <td>⭐ 4.4</td>
+          <td><span class="tag tag-free">무료</span></td>
+          <td>❌</td>
+          <td>🔥🔥</td>
+        </tr>
+        <tr>
+          <td>🎮 Discord</td>
+          <td>커뮤니티</td>
+          <td>⭐ 4.3</td>
+          <td><span class="tag tag-freemium">부분유료</span></td>
+          <td>❌</td>
+          <td>🔥🔥🔥</td>
+        </tr>
+        <tr>
+          <td>📝 Notion</td>
+          <td>생산성</td>
+          <td>⭐ 4.4</td>
+          <td><span class="tag tag-freemium">부분유료</span></td>
+          <td>✅ 일부</td>
+          <td>🔥🔥🔥🔥</td>
+        </tr>
+        <tr>
+          <td>📌 Google Keep</td>
+          <td>메모</td>
+          <td>⭐ 4.5</td>
+          <td><span class="tag tag-free">무료</span></td>
+          <td>✅</td>
+          <td>🔥🔥🔥</td>
+        </tr>
+        <tr>
+          <td>✅ MS To-Do</td>
+          <td>할 일 관리</td>
+          <td>⭐ 4.3</td>
+          <td><span class="tag tag-free">무료</span></td>
+          <td>✅</td>
+          <td>🔥🔥</td>
+        </tr>
+        <tr>
+          <td>▶️ YouTube</td>
+          <td>동영상</td>
+          <td>⭐ 4.7</td>
+          <td><span class="tag tag-freemium">부분유료</span></td>
+          <td>✅ 유료</td>
+          <td>🔥🔥🔥🔥🔥</td>
+        </tr>
+        <tr>
+          <td>🎥 Netflix</td>
+          <td>OTT</td>
+          <td>⭐ 4.4</td>
+          <td><span class="tag tag-paid">유료</span></td>
+          <td>✅</td>
+          <td>🔥🔥🔥🔥</td>
+        </tr>
+        <tr>
+          <td>🎧 Spotify</td>
+          <td>음악</td>
+          <td>⭐ 4.5</td>
+          <td><span class="tag tag-freemium">부분유료</span></td>
+          <td>✅ 유료</td>
+          <td>🔥🔥🔥</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== 상황별 추천 ===== -->
+  <h2 class="section-title">🏆 상황별 추천 앱</h2>
+  <div class="recommend-box">
+    <h3>나에게 맞는 앱은?</h3>
+    <div class="recommend-list">
+      <div class="recommend-item">
+        <div class="who">국내 지인과 소통</div>
+        <div class="app-name">💛 카카오톡</div>
+        <div class="reason">국내 점유율 95%+, 필수 앱</div>
+      </div>
+      <div class="recommend-item">
+        <div class="who">해외 친구와 메시지</div>
+        <div class="app-name">💬 WhatsApp</div>
+        <div class="reason">글로벌 사용자, 보안 암호화</div>
+      </div>
+      <div class="recommend-item">
+        <div class="who">숏폼 영상 즐기기</div>
+        <div class="app-name">🎵 TikTok</div>
+        <div class="reason">추천 알고리즘 최강</div>
+      </div>
+      <div class="recommend-item">
+        <div class="who">영상 콘텐츠 전반</div>
+        <div class="app-name">▶️ YouTube</div>
+        <div class="reason">모든 장르, 압도적 콘텐츠량</div>
+      </div>
+      <div class="recommend-item">
+        <div class="who">드라마·영화 정주행</div>
+        <div class="app-name">🎥 Netflix</div>
+        <div class="reason">오리지널 콘텐츠 최고 수준</div>
+      </div>
+      <div class="recommend-item">
+        <div class="who">음악 스트리밍</div>
+        <div class="app-name">🎧 Spotify</div>
+        <div class="reason">개인화 추천 + 팟캐스트 통합</div>
+      </div>
+      <div class="recommend-item">
+        <div class="who">팀 협업 / 프로젝트</div>
+        <div class="app-name">📝 Notion</div>
+        <div class="reason">문서·DB·칸반 올인원</div>
+      </div>
+      <div class="recommend-item">
+        <div class="who">빠른 메모</div>
+        <div class="app-name">📌 Google Keep</div>
+        <div class="reason">가볍고 빠름, 무료 무제한</div>
+      </div>
+      <div class="recommend-item">
+        <div class="who">커뮤니티 활동</div>
+        <div class="app-name">🎮 Discord</div>
+        <div class="reason">서버 기반 그룹 소통 최적</div>
+      </div>
+      <div class="recommend-item">
+        <div class="who">사진·일상 공유</div>
+        <div class="app-name">📸 Instagram</div>
+        <div class="reason">릴스·스토리 글로벌 커뮤니티</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>© 2026 Android App Report · 본 리포트는 편집자 기준 분석이며 개인 경험에 따라 다를 수 있습니다.</p>
+  <p style="margin-top:6px;">평점은 Google Play 스토어 및 사용자 피드백을 종합하여 산정되었습니다.</p>
+</footer>
+
+</body>
+</html>
